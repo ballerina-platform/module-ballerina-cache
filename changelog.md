@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [[#9301] Regroup standard library packages under new Area categories](https://github.com/ballerina-platform/ballerina-library/issues/9301)
 
+### Fixed
+
+- [[#9405] Fix concurrent operations on different cache instances leaking entries into each other](https://github.com/ballerina-platform/ballerina-library/issues/9405)
+
 ## [3.10.1] - 2026-10-08
 
 ### Changed
