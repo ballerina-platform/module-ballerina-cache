@@ -377,3 +377,35 @@ isolated function testEvictionCount() returns error? {
     test:assertEquals(cache.size(), keys.length(), "Cache size did not match");
     test:assertEquals(cache.keys(), keys, "Cache keys did not match");
 }
+
+isolated function putEntries(Cache cache, string prefix, int count) returns error? {
+    foreach int i in 0 ..< count {
+        check cache.put(prefix + i.toString(), i);
+    }
+}
+
+isolated function assertOnlyOwnKeys(Cache cache, string prefix, int count) {
+    string[] foreignKeys = cache.keys().filter(key => !key.startsWith(prefix));
+    test:assertEquals(foreignKeys, <string[]>[], "Found entries of another cache");
+    test:assertEquals(cache.size(), count, "Cache size did not match");
+}
+
+@test:Config {
+    groups: ["cache", "concurrency"]
+}
+isolated function testConcurrentPutsOnDifferentCaches() returns error? {
+    int count = 50000;
+    // `ballerina/time` versions before 2.9.0 can panic when the first `time:utcNow` calls are concurrent.
+    Cache warmUpCache = new;
+    check warmUpCache.put("key", "value");
+    foreach int _ in 0 ..< 5 {
+        Cache first = new (capacity = 100000);
+        Cache second = new (capacity = 100000);
+        future<error?> firstPuts = start putEntries(first, "a", count);
+        future<error?> secondPuts = start putEntries(second, "b", count);
+        check wait firstPuts;
+        check wait secondPuts;
+        assertOnlyOwnKeys(first, "a", count);
+        assertOnlyOwnKeys(second, "b", count);
+    }
+}

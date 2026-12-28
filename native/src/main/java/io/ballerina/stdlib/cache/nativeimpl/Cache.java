@@ -36,7 +36,6 @@ import java.util.Map;
  */
 public class Cache {
 
-    private static ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap;
     private static final String MAX_CAPACITY = "maxCapacity";
     private static final String EVICTION_FACTOR = "evictionFactor";
     private static final String EXPIRE_TIME = "expTime";
@@ -46,7 +45,7 @@ public class Cache {
 
     public static void externInit(BObject cache) {
         int capacity = (int) cache.getIntValue(StringUtils.fromString(MAX_CAPACITY));
-        cacheMap = new ConcurrentLinkedHashMap<>(capacity);
+        ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap = new ConcurrentLinkedHashMap<>(capacity);
         cache.addNativeData(CACHE, cacheMap);
     }
 
@@ -54,7 +53,8 @@ public class Cache {
     public static void externPut(BObject cache, BString key, BMap<BString, Object> value) {
         int capacity = (int) cache.getIntValue(StringUtils.fromString(MAX_CAPACITY));
         float evictionFactor = (float) cache.getFloatValue(StringUtils.fromString(EVICTION_FACTOR));
-        cacheMap = (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
+        ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap =
+                (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
         if (cacheMap.size() >= capacity) {
             int evictionKeysCount = (int) Math.ceil(capacity * evictionFactor);
                 cacheMap.setCapacity((capacity - evictionKeysCount));
@@ -65,7 +65,8 @@ public class Cache {
 
     @SuppressWarnings("unchecked")
     public static BMap<BString, Object> externGet(BObject cache, BString key, BDecimal currentTime) {
-        cacheMap = (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
+        ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap =
+                (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
         BMap<BString, Object> value = cacheMap.get(key);
         if (value != null && value.get(StringUtils.fromString(EXPIRE_TIME)) != null) {
             Long time = ((BDecimal) value.get(StringUtils.fromString(EXPIRE_TIME))).decimalValue().longValue();
@@ -79,37 +80,43 @@ public class Cache {
 
     @SuppressWarnings("unchecked")
     public static void externRemove(BObject cache, BString key) {
-        cacheMap = (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
+        ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap =
+                (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
         cacheMap.remove(key);
     }
 
     @SuppressWarnings("unchecked")
     public static void externRemoveAll(BObject cache) {
-        cacheMap = (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
+        ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap =
+                (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
         cacheMap.clear();
     }
 
     @SuppressWarnings("unchecked")
     public static boolean externHasKey(BObject cache, BString key) {
-        cacheMap = (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
+        ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap =
+                (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
         return cacheMap.containsKey(key);
     }
 
     @SuppressWarnings("unchecked")
     public static BArray externKeys(BObject cache) {
-        cacheMap = (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
+        ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap =
+                (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
         return ValueCreator.createArrayValue(cacheMap.keySet().toArray(new BString[0]));
     }
 
     @SuppressWarnings("unchecked")
     public static int externSize(BObject cache) {
-        cacheMap = (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
+        ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap =
+                (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
         return cacheMap.size();
     }
 
     @SuppressWarnings("unchecked")
     public static void externCleanUp(BObject cache, BDecimal currentTime) {
-        cacheMap = (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
+        ConcurrentLinkedHashMap<BString, BMap<BString, Object>> cacheMap =
+                (ConcurrentLinkedHashMap<BString, BMap<BString, Object>>) cache.getNativeData(CACHE);
         for (Map.Entry<BString, BMap<BString, Object>> entry : cacheMap.entrySet()) {
             BMap<BString, Object> value = entry.getValue();
             Long time = ((BDecimal) value.get(StringUtils.fromString(EXPIRE_TIME))).decimalValue().longValue();
